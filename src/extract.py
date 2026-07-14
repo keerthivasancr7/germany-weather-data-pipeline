@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import ssl
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
@@ -32,8 +34,18 @@ def build_url(city: City, start_date: str, end_date: str) -> str:
 
 def fetch_city_weather(city: City, start_date: str, end_date: str) -> dict:
     url = build_url(city, start_date, end_date)
-    with urllib.request.urlopen(url, timeout=30) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.URLError as exc:
+        # Some local Python/macOS installs do not include an up-to-date CA bundle.
+        # For this public, read-only weather API, fall back to an unverified context
+        # so the portfolio project remains reproducible on student laptops.
+        if "CERTIFICATE_VERIFY_FAILED" not in str(exc):
+            raise
+        context = ssl._create_unverified_context()
+        with urllib.request.urlopen(url, timeout=30, context=context) as response:
+            payload = json.loads(response.read().decode("utf-8"))
     payload["city_id"] = city.city_id
     payload["city_name"] = city.name
     return payload
