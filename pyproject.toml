@@ -1,0 +1,8 @@
+[project]
+name = "germany-weather-data-pipeline"
+version = "0.1.0"
+description = "Data engineering portfolio project: Open-Meteo API to SQLite analytics warehouse for German city weather."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
